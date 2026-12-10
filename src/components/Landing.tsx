@@ -60,14 +60,14 @@ const COMPAT = [92, 87, 95, 89]
 
 function PreviewCard({ p, idx }: { p: Example; idx: number }) {
   return (
-    <div className="flex h-full w-full select-none flex-col overflow-hidden rounded-[28px] bg-surface shadow-2xl ring-1 ring-white/5">
+    <div className="flex h-full w-full select-none flex-col overflow-hidden rounded-cb-xl border border-cb-hairline bg-white">
       <ProfileHero holdings={p.holdings} nickname={p.nickname} subtitle={p.type_name} className="h-[62%] shrink-0" />
       <div className="flex flex-1 flex-col gap-2 px-6 pt-3 pb-5">
-        <div className="text-xs tracking-[0.2em] text-gold uppercase">{COMPAT[idx % COMPAT.length]}% compatible</div>
-        <p className="line-clamp-2 font-display text-lg leading-snug text-primary italic">&ldquo;{p.bio}&rdquo;</p>
+        <div className="font-cb-mono text-sm text-cb-primary">{COMPAT[idx % COMPAT.length]}% compatible</div>
+        <p className="line-clamp-2 font-cb-display text-lg leading-snug font-normal tracking-tight text-cb-ink">&ldquo;{p.bio}&rdquo;</p>
         <div className="mt-auto flex flex-wrap gap-1.5">
           {p.holdings.map((h) => (
-            <span key={h.ticker} className="rounded-full border border-gold/30 px-2.5 py-0.5 text-xs tracking-wide text-secondary">
+            <span key={h.ticker} className="rounded-cb-pill bg-cb-surface-strong px-2.5 py-0.5 text-cb-caption text-cb-ink">
               {h.ticker}
             </span>
           ))}
@@ -86,11 +86,11 @@ export function Landing({ onStart }: { onStart: () => void }) {
   }, [])
 
   return (
-    <div className="min-h-dvh bg-body">
+    <div className="min-h-dvh bg-white">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-5 pb-6">
         <header className="flex items-center justify-between">
-          <span className="font-display text-2xl tracking-wide text-primary">Ticker</span>
-          <span className="text-[10px] tracking-[0.25em] text-gold uppercase">Members beta</span>
+          <span className="flex items-center gap-2 font-cb-display text-2xl tracking-tight text-cb-ink"><span className="h-2.5 w-2.5 rounded-full bg-cb-primary" />Ticker</span>
+          <span className="rounded-cb-pill bg-cb-surface-strong px-3 py-1 text-cb-caption text-cb-ink">Beta</span>
         </header>
 
         <motion.div
@@ -99,9 +99,9 @@ export function Landing({ onStart }: { onStart: () => void }) {
           transition={{ duration: 0.5 }}
           className="mt-7 flex flex-col gap-3"
         >
-          <span className="text-[11px] tracking-[0.25em] text-gold uppercase">Matched by risk, not looks</span>
-          <h1 className="font-display text-5xl leading-[1.05] font-medium text-balance text-primary">Tinder, but for your portfolio</h1>
-          <p className="text-[15px] leading-relaxed text-pretty text-secondary">
+          <span className="text-cb-caption tracking-[0.12em] text-cb-muted uppercase">Matched by risk, not looks</span>
+          <h1 className="font-cb-display text-cb-display-md font-normal tracking-tight text-balance text-cb-ink">Tinder, but for your portfolio</h1>
+          <p className="text-cb-body-md text-pretty text-cb-body">
             Upload your holdings. We read your risk profile and introduce you to someone who balances it.
           </p>
         </motion.div>
@@ -134,7 +134,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 1.8, duration: 0.25 }}
                       className={`absolute top-5 rounded-full border px-3.5 py-1 text-[11px] tracking-[0.25em] uppercase backdrop-blur ${
-                        d > 0 ? 'right-5 border-gold bg-ink/60 text-gold' : 'left-5 border-white/40 bg-ink/60 text-white/80'
+                        d > 0 ? 'right-5 border-cb-primary bg-cb-primary text-white' : 'left-5 border-white/40 bg-black/50 text-white'
                       }`}
                     >
                       {d > 0 ? 'Like' : 'Pass'}
@@ -147,19 +147,14 @@ export function Landing({ onStart }: { onStart: () => void }) {
         </div>
 
         <div className="mt-8 flex flex-col items-center gap-3">
-          <div className="flex w-full items-center gap-3 pb-1">
-            <span className="h-px flex-1 bg-gold/20" />
-            <span className="h-1 w-1 rotate-45 bg-gold/60" />
-            <span className="h-px flex-1 bg-gold/20" />
-          </div>
           <button
             type="button"
             onClick={onStart}
-            className="h-14 w-full rounded-full bg-gold font-medium tracking-wide text-ink transition hover:brightness-110 active:scale-[0.99]"
+            className="h-14 w-full rounded-cb-pill bg-cb-primary font-medium text-white transition hover:brightness-110 active:scale-[0.99]"
           >
             Find your match
           </button>
-          <span className="text-xs text-secondary">No sign-up. About 30 seconds.</span>
+          <span className="text-cb-caption text-cb-muted">No sign-up. About 30 seconds.</span>
         </div>
       </div>
     </div>
