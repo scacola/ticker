@@ -33,7 +33,7 @@ function Avatar({ p, from }: { p: Profile; from: -1 | 1 }) {
   )
 }
 
-export function MatchModal({ me, other, onClose }: { me: Profile; other: Profile; onClose: () => void }) {
+export function MatchModal({ me, other, onClose, onMessage }: { me: Profile; other: Profile; onClose: () => void; onMessage?: () => void }) {
   const { score, reason } = compatibility(me, other)
   return (
     <motion.div
@@ -96,13 +96,25 @@ export function MatchModal({ me, other, onClose }: { me: Profile; other: Profile
         <p className="mt-1 text-sm text-white/70">{reason}</p>
       </motion.div>
 
+      {onMessage && (
+        <motion.button
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.85 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={onMessage}
+          className="relative mt-8 w-full max-w-sm rounded-full bg-gradient-to-r from-flame-500 to-flame-400 py-4 font-bold text-white shadow-lg shadow-flame-500/30"
+        >
+          Send a message
+        </motion.button>
+      )}
       <motion.button
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.85 }}
+        transition={{ delay: 0.95 }}
         whileTap={{ scale: 0.96 }}
         onClick={onClose}
-        className="relative mt-8 w-full max-w-sm rounded-full bg-gradient-to-r from-flame-500 to-flame-400 py-4 font-bold text-white shadow-lg shadow-flame-500/30"
+        className={`relative w-full max-w-sm rounded-full py-4 font-bold ${onMessage ? 'mt-3 border border-white/20 bg-white/5 text-white/80' : 'mt-8 bg-gradient-to-r from-flame-500 to-flame-400 text-white shadow-lg shadow-flame-500/30'}`}
       >
         Keep swiping
       </motion.button>
