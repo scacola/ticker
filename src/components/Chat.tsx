@@ -89,7 +89,7 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
         <IconButton label="Back" variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
         <StockAvatar holdings={other.holdings} size={36} name={other.nickname} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold leading-tight">{other.nickname}</div>
+          <div className="truncate font-display text-xl leading-tight">{other.nickname}</div>
           <div className="truncate text-xs text-secondary">{other.type_name}</div>
         </div>
         <span className="shrink-0 pr-2 text-xs tabular-nums text-secondary">{c.score}% match</span>
@@ -99,7 +99,7 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
         {loaded && messages.length === 0 && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-2 py-8 text-center">
             <StockAvatar holdings={other.holdings} size={72} name={other.nickname} />
-            <p className="mt-2 text-base font-semibold">You matched with {other.nickname}</p>
+            <p className="mt-3 font-display text-2xl italic">You matched with {other.nickname}</p>
             <p className="max-w-xs text-sm text-secondary">{c.reason}</p>
             <div className="mt-5 flex w-full flex-col items-stretch gap-2">
               {icebreakers.map((q) => (
@@ -107,7 +107,7 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
                   key={q}
                   disabled={sending}
                   onClick={() => send(q)}
-                  className="rounded-lg border border-border bg-surface px-4 py-2.5 text-left text-sm text-primary transition-colors hover:bg-overlay-hover disabled:opacity-50"
+                  className="rounded-full border border-gold/30 bg-surface px-4 py-2.5 text-left text-sm text-primary transition-colors hover:bg-overlay-hover disabled:opacity-50"
                 >
                   {q}
                 </button>

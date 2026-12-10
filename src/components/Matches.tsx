@@ -47,7 +47,7 @@ export function Matches({ me, onOpen, onBack }: { me: Profile; onOpen: (match: M
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-body px-4 pb-6 pt-4 text-primary">
       <header className="mb-4 flex items-center gap-2">
         <IconButton label="Back" variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
-        <h2 className="text-xl font-semibold tracking-tight">Matches</h2>
+        <h2 className="font-display text-2xl tracking-wide">Matches</h2>
       </header>
 
       {rows === null ? (
@@ -62,7 +62,7 @@ export function Matches({ me, onOpen, onBack }: { me: Profile; onOpen: (match: M
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-1 flex-col items-center justify-center gap-2 text-center"
         >
-          <h3 className="text-lg font-semibold">No matches yet</h3>
+          <h3 className="font-display text-3xl italic">No matches yet</h3>
           <p className="text-sm text-secondary">Like a few profiles and they will show up here.</p>
           <div className="mt-3">
             <Button label="Keep swiping" variant="primary" onClick={onBack} />

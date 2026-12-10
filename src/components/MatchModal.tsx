@@ -37,7 +37,7 @@ export function MatchModal({ me, other, onClose, onMessage }: { me: Profile; oth
       >
         <div className="flex flex-col items-center gap-2">
           <span className="text-xs tracking-[0.3em] text-gold uppercase">New match</span>
-          <h2 className="font-display text-5xl leading-none font-semibold text-white">It's a match</h2>
+          <h2 className="font-display text-5xl leading-none font-semibold italic text-white">It's a match</h2>
         </div>
 
         <div className="flex items-center justify-center">
