@@ -19,12 +19,12 @@ export function StockAvatar({ holdings, size = 'lg', name }: { holdings: Holding
       role="img"
       aria-label={name ? `${name}, top holding ${ticker}` : ticker}
       style={{ width: px, height: px, padding: px * 0.16 }}
-      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f5efe6] ring-1 ring-gold/40"
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-cb-hairline"
     >
       {ticker && !failed ? (
         <img src={logoUrl(ticker)} alt="" draggable={false} onError={() => setFailed(true)} className="max-h-full max-w-full object-contain" />
       ) : (
-        <span style={{ fontSize: px * 0.3 }} className="font-display font-semibold text-ink">{(ticker || name || '?').slice(0, 4)}</span>
+        <span style={{ fontSize: px * 0.3 }} className="font-cb-display font-medium text-cb-ink">{(ticker || name || '?').slice(0, 4)}</span>
       )}
     </span>
   )
