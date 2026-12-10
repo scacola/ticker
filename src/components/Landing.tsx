@@ -157,7 +157,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
             onClick={onStart}
             className="h-14 w-full rounded-full bg-gold font-medium tracking-wide text-ink transition hover:brightness-110 active:scale-[0.99]"
           >
-            Get started
+            Find your match
           </button>
           <span className="text-xs text-secondary">No sign-up. About 30 seconds.</span>
         </div>

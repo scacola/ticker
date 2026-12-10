@@ -88,9 +88,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
     <div className="min-h-dvh bg-body">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-8 pt-6">
         <div className="flex items-center justify-between">
-          <Text weight="bold" size="lg">
-            Ticker
-          </Text>
+          <span className="font-display text-2xl tracking-wide text-primary">Ticker</span>
           <div className="flex gap-1.5" aria-label={`Step ${stepIndex + 1} of 3`}>
             {[0, 1, 2].map((n) => (
               <span
@@ -213,9 +211,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Text type="large" weight="semibold">
-                      {LOADING[msg]}
-                    </Text>
+                    <p className="font-display text-3xl italic text-primary">{LOADING[msg]}</p>
                   </motion.div>
                 </AnimatePresence>
               </div>
