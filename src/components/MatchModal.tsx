@@ -1,24 +1,17 @@
 import { motion } from 'motion/react'
-import { Badge } from '@astryxdesign/core/Badge'
-import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
-import { Text } from '@astryxdesign/core/Text'
 import { compatibility } from '../lib/compat'
 import type { Profile } from '../lib/types'
 import { StockAvatar } from './StockAvatar'
 
-function Person({ p, from }: { p: Profile; from: -1 | 1 }) {
+function Portrait({ p, from }: { p: Profile; from: -1 | 1 }) {
   return (
     <motion.div
-      initial={{ x: from * 24, opacity: 0 }}
+      initial={{ x: from * 32, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.1 }}
-      className="flex min-w-0 flex-col items-center gap-2"
+      transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.15 }}
+      className={`rounded-full bg-ink p-1 ring-2 ring-gold ${from === 1 ? '-ml-4' : 'z-10'}`}
     >
       <StockAvatar holdings={p.holdings} size={96} name={p.nickname} />
-      <Text type="supporting" color="secondary" maxLines={1}>
-        {p.nickname}
-      </Text>
     </motion.div>
   )
 }
@@ -33,39 +26,40 @@ export function MatchModal({ me, other, onClose, onMessage }: { me: Profile; oth
       role="dialog"
       aria-modal="true"
       aria-label="It's a match"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 px-6 backdrop-blur-md"
     >
       <motion.div
-        initial={{ y: 16, opacity: 0 }}
+        initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 16, opacity: 0 }}
+        exit={{ y: 20, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="flex w-full max-w-sm flex-col items-center gap-5 rounded-xl border border-border bg-surface p-6 text-center shadow-lg"
+        className="flex w-full max-w-sm flex-col items-center gap-6 text-center"
       >
-        <div className="flex flex-col items-center gap-1.5">
-          <Heading level={2} justify="center">
-            It's a match
-          </Heading>
-          <Text as="p" type="body" color="secondary" justify="center">
-            You and {other.nickname} balance each other out.
-          </Text>
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-xs tracking-[0.3em] text-gold uppercase">New match</span>
+          <h2 className="font-display text-5xl leading-none font-semibold text-white">It's a match</h2>
         </div>
 
-        <div className="flex items-center justify-center gap-6">
-          <Person p={me} from={-1} />
-          <Person p={other} from={1} />
+        <div className="flex items-center justify-center">
+          <Portrait p={me} from={-1} />
+          <Portrait p={other} from={1} />
         </div>
 
         <div className="flex flex-col items-center gap-2">
-          <Badge variant="neutral" label={`${score}% compatible`} />
-          <Text as="p" type="supporting" color="secondary" justify="center">
-            {reason}
-          </Text>
+          <p className="text-base text-secondary">You and {other.nickname} balance each other out.</p>
+          <span className="text-sm tracking-[0.18em] text-gold uppercase tabular-nums">{score}% compatible</span>
+          <p className="line-clamp-3 text-sm text-secondary">{reason}</p>
         </div>
 
-        <div className="flex w-full flex-col gap-2">
-          {onMessage && <Button label="Send a message" variant="primary" size="lg" width="100%" onClick={onMessage} />}
-          <Button label="Keep swiping" variant={onMessage ? 'secondary' : 'primary'} size="lg" width="100%" onClick={onClose} />
+        <div className="flex w-full flex-col gap-3">
+          {onMessage && (
+            <button type="button" onClick={onMessage} className="h-12 w-full rounded-full bg-gold font-medium text-ink transition hover:brightness-110 active:scale-[0.98]">
+              Send a message
+            </button>
+          )}
+          <button type="button" onClick={onClose} className="h-12 w-full rounded-full border border-white/15 text-primary transition hover:border-white/30 active:scale-[0.98]">
+            Keep swiping
+          </button>
         </div>
       </motion.div>
     </motion.div>
