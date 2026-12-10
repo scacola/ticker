@@ -153,3 +153,15 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 <!-- ASTRYX:END -->
+
+## 작업 메모 (세션에서 얻은 교훈)
+
+- 배포: GitHub `scacola/ticker`의 main에 push하면 Vercel이 자동 배포한다. live URL은 https://ticker-pi-gules.vercel.app 이다.
+- 검증 명령: `npm run build`, `npx oxlint`, `supabase db push`(DB 비밀번호 없이 동작), `supabase functions deploy <name> --use-api`
+- DB 정리: `supabase db query --linked "<SQL>"`로 SQL을 바로 실행할 수 있다.
+- `supabase config push`는 확인 질문에 `n`을 입력해도 적용될 수 있다. 실행하기 전에 `config.toml`을 원격 값과 맞춰 둔다.
+- 화면 확인: `/tmp/shots`에 `playwright-core`를 설치하고 시스템 Chrome(`executablePath`)을 써서 390×844 모바일로 전체 흐름을 캡처한다.
+  - headless Chrome을 `--window-size`로 직접 띄우면 최소 너비가 약 500px이라 화면이 잘려 보인다.
+- 폰트: Chrome에서는 `ui-monospace`가 Courier로 대체된다. 숫자는 Inter에 `tabular-nums`를 쓴다.
+- 서브에이전트: explore 서브에이전트는 PNG를 볼 수 없어서 디자인 리뷰가 코드 기반으로만 나온다. 스크린샷 대조는 메인이 직접 한다.
+- 병렬 작업: 공용 계약(types, supabase client, stub)을 먼저 커밋하고 파일 소유권을 나누면 서브에이전트끼리 충돌하지 않는다. 커밋은 메인이 기능 단위로 한다.
