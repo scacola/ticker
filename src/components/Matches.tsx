@@ -3,6 +3,10 @@ import { motion } from 'motion/react'
 import { supabase } from '../lib/supabase'
 import { compatibility } from '../lib/compat'
 import type { Match, Message, Profile } from '../lib/types'
+import { Button } from '@astryxdesign/core/Button'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { Icon } from '@astryxdesign/core/Icon'
+import { StockAvatar } from './StockAvatar'
 
 type Row = { match: Match; other: Profile; last?: Message }
 
@@ -40,58 +44,49 @@ export function Matches({ me, onOpen, onBack }: { me: Profile; onOpen: (match: M
   }, [me.id])
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-6 pt-4">
-      <header className="mb-5 flex items-center gap-3">
-        <button onClick={onBack} aria-label="Back" className="grid size-10 place-items-center rounded-full bg-white/10 text-xl text-white/80 transition hover:bg-white/15">
-          ‹
-        </button>
-        <h2 className="text-2xl font-black tracking-tight">
-          Your <span className="bg-gradient-to-r from-flame-500 to-flame-400 bg-clip-text text-transparent">matches</span>
-        </h2>
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-body px-4 pb-6 pt-4 text-primary">
+      <header className="mb-4 flex items-center gap-2">
+        <IconButton label="Back" variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
+        <h2 className="text-xl font-semibold tracking-tight">Matches</h2>
       </header>
 
       {rows === null ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-3xl bg-white/5" />
+            <div key={i} className="h-16 animate-pulse rounded-lg bg-skeleton" />
           ))}
         </div>
       ) : rows.length === 0 ? (
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-1 flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-white/15 p-8 text-center"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex flex-1 flex-col items-center justify-center gap-2 text-center"
         >
-          <span className="text-6xl">💔</span>
-          <h3 className="text-2xl font-bold">No matches yet. Go swipe!</h3>
-          <button onClick={onBack} className="mt-2 rounded-full bg-gradient-to-r from-flame-500 to-flame-400 px-6 py-3 font-bold shadow-lg shadow-flame-500/30">
-            Back to swiping
-          </button>
+          <h3 className="text-lg font-semibold">No matches yet</h3>
+          <p className="text-sm text-secondary">Like a few profiles and they will show up here.</p>
+          <div className="mt-3">
+            <Button label="Keep swiping" variant="primary" onClick={onBack} />
+          </div>
         </motion.div>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col divide-y divide-border">
           {rows.map(({ match, other, last }, i) => (
-            <motion.li key={match.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
+            <motion.li key={match.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
               <button
                 onClick={() => onOpen(match, other)}
-                className="flex w-full items-center gap-3 rounded-3xl border border-white/10 bg-neutral-900 p-3 text-left transition hover:border-flame-500/40 hover:bg-neutral-800/80"
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-overlay-hover"
               >
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 p-0.5 shadow-lg shadow-flame-500/20">
-                  <span className="grid size-full place-items-center rounded-full bg-neutral-900 text-2xl">{other.type_emoji}</span>
-                </span>
+                <StockAvatar holdings={other.holdings} size={48} name={other.nickname} />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="truncate font-bold">{other.nickname}</span>
-                    <span className="shrink-0 rounded-full bg-gradient-to-r from-flame-500 to-flame-400 px-2 py-0.5 text-[10px] font-bold">
-                      {compatibility(me, other).score}%
-                    </span>
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate font-medium">{other.nickname}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-secondary">{compatibility(me, other).score}% match</span>
                   </span>
-                  <span className="block truncate text-xs font-medium text-flame-400">{other.type_name}</span>
-                  <span className={`block truncate text-sm ${last ? 'text-white/60' : 'font-semibold text-white/80'}`}>
-                    {last ? `${last.sender_id === me.id ? 'You: ' : ''}${last.body}` : 'Say hi 👋'}
+                  <span className="block truncate text-xs text-secondary">{other.type_name}</span>
+                  <span className={`block truncate text-sm ${last ? 'text-secondary' : 'font-medium text-primary'}`}>
+                    {last ? `${last.sender_id === me.id ? 'You: ' : ''}${last.body}` : 'New match'}
                   </span>
                 </span>
-                <span className="text-xl text-white/30">›</span>
               </button>
             </motion.li>
           ))}
