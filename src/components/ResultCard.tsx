@@ -1,7 +1,4 @@
-import { Heading } from '@astryxdesign/core/Heading'
-import { ProgressBar } from '@astryxdesign/core/ProgressBar'
-import { Text } from '@astryxdesign/core/Text'
-import { StockAvatar, topTicker } from './StockAvatar'
+import { ProfileHero } from './ProfileHero'
 import type { Analysis } from '../lib/types'
 
 function riskLabel(r: number) {
@@ -14,63 +11,37 @@ export function ResultCard({ profile }: { profile: Analysis & { nickname: string
   const total = profile.holdings.reduce((s, h) => s + (Number(h.weight) || 0), 0) || 1
   const holdings = [...profile.holdings].sort((a, b) => b.weight - a.weight).slice(0, 5)
   const risk = Math.round(Math.min(100, Math.max(0, profile.risk_score)))
-  const top = topTicker(profile.holdings)
 
   return (
-    <div className="w-full select-none overflow-hidden rounded-2xl border border-border bg-surface shadow-md">
-      <div className="flex flex-col items-center gap-3 border-b border-border bg-muted px-6 pb-6 pt-8 text-center">
-        <StockAvatar holdings={profile.holdings} size={96} name={profile.nickname} />
-        <div className="flex flex-col items-center gap-1">
-          <Heading level={2} maxLines={1} justify="center">
-            {profile.nickname}
-          </Heading>
-          <Text color="secondary">{profile.type_name}</Text>
-        </div>
-        {top && (
-          <Text type="supporting" color="secondary">
-            Top holding {top}
-          </Text>
-        )}
-      </div>
+    <div className="w-full select-none overflow-hidden rounded-[28px] bg-surface shadow-2xl ring-1 ring-white/5">
+      <ProfileHero holdings={profile.holdings} nickname={profile.nickname} subtitle={profile.type_name} className="h-72" />
 
-      <div className="flex flex-col gap-5 p-6">
+      <div className="flex flex-col gap-6 px-6 pt-4 pb-7">
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <Text type="label">{riskLabel(risk)}</Text>
-            <Text type="supporting" color="secondary" hasTabularNumbers>
-              Risk {risk}/100
-            </Text>
+            <span className="text-[11px] tracking-[0.25em] text-gold uppercase">Risk &middot; {riskLabel(risk)}</span>
+            <span className="font-display text-xl text-primary tabular-nums">
+              {risk}
+              <span className="text-sm text-secondary">/100</span>
+            </span>
           </div>
-          <ProgressBar label="Risk score" isLabelHidden value={risk} max={100} variant="accent" />
+          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/10" role="meter" aria-label="Risk score" aria-valuenow={risk} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-gold" style={{ width: `${risk}%` }} />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <Text type="label" color="secondary">
-            Bio
-          </Text>
-          <Text as="p" display="block">
-            {profile.bio}
-          </Text>
-        </div>
+        <p className="font-display text-2xl leading-snug text-primary text-pretty">&ldquo;{profile.bio}&rdquo;</p>
 
-        <div className="flex flex-col gap-1">
-          <Text type="label" color="secondary">
-            Roast
-          </Text>
-          <Text as="p" display="block" color="secondary">
-            {profile.roast}
-          </Text>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] tracking-[0.25em] text-gold uppercase">The roast</span>
+          <p className="text-[15px] leading-relaxed text-secondary italic">{profile.roast}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {holdings.map((h) => (
-            <span key={h.ticker} className="flex items-baseline gap-1.5 rounded-md border border-border px-2 py-1">
-              <Text type="supporting" weight="semibold">
-                {h.ticker}
-              </Text>
-              <Text type="supporting" color="secondary" hasTabularNumbers>
-                {Math.round(((Number(h.weight) || 0) / total) * 100)}%
-              </Text>
+            <span key={h.ticker} className="flex items-baseline gap-1.5 rounded-full border border-gold/30 px-3 py-1 text-xs">
+              <span className="font-medium tracking-wide text-primary">{h.ticker}</span>
+              <span className="text-secondary tabular-nums">{Math.round(((Number(h.weight) || 0) / total) * 100)}%</span>
             </span>
           ))}
         </div>
