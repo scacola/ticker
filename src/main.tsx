@@ -7,7 +7,7 @@ import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Theme theme={neutralTheme} mode="dark">
+    <Theme theme={neutralTheme} mode="light">
       <div className="ticker-skin">
         <App />
       </div>

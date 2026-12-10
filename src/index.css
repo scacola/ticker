@@ -8,25 +8,31 @@
 @import "@astryxdesign/theme-neutral/fonts.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "./design-tokens.css";
 @source "./";
 
 html, body, #root { height: 100%; }
 
 @theme {
-  --color-gold: #c9a57b;
-  --color-gold-soft: #e3cba8;
-  --color-ink: #0e0c0a;
-  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --color-gold: #0052ff;
+  --color-gold-soft: #3d7bff;
+  --color-ink: #0a0b0d;
+  --font-display: "Coinbase Display", "Inter", -apple-system, system-ui, sans-serif;
 }
 
 .ticker-skin {
-  --color-background-body: #0e0c0a;
-  --color-background-surface: #17140f;
-  --color-background-card: #17140f;
-  --color-background-muted: #221d17;
-  --color-accent: #c9a57b;
-  --color-text-accent: #c9a57b;
-  --color-on-accent: #17120c;
-  background: #0e0c0a;
+  --color-background-body: #ffffff;
+  --color-background-surface: #ffffff;
+  --color-background-card: #ffffff;
+  --color-background-muted: #f7f7f7;
+  --color-accent: #0052ff;
+  --color-text-accent: #0052ff;
+  --color-on-accent: #ffffff;
+  --color-text-primary: #0a0b0d;
+  --color-text-secondary: #5b616e;
+  --color-border: #dee1e6;
+  font-family: var(--font-cb-sans);
+  background: #ffffff;
+  color: #0a0b0d;
   min-height: 100%;
 }
