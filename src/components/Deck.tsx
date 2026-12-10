@@ -14,6 +14,7 @@ import { MatchModal } from './MatchModal'
 import { Matches } from './Matches'
 import { Chat } from './Chat'
 import { StockAvatar } from './StockAvatar'
+import { ProfileHero } from './ProfileHero'
 
 type Dir = 'left' | 'right'
 type View = 'deck' | 'matches' | { chat: { match: Match; other: Profile } }
@@ -32,70 +33,32 @@ function order(me: Profile, list: Profile[]): Scored[] {
   return out
 }
 
-function riskLabel(score: number) {
-  return score >= 80 ? 'Aggressive' : score >= 60 ? 'Growth' : score >= 40 ? 'Balanced' : score >= 20 ? 'Careful' : 'Conservative'
-}
-
-function RiskMeter({ score }: { score: number }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between">
-        <Text type="supporting" color="secondary">
-          Risk · {riskLabel(score)}
-        </Text>
-        <Text type="supporting" color="primary" weight="medium" hasTabularNumbers>
-          {score}/100
-        </Text>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-track">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${score}%` }} />
-      </div>
-    </div>
-  )
-}
-
 function CardBody({ s }: { s: Scored }) {
   const { p, c } = s
   return (
-    <div className="flex h-full flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card p-5 shadow-lg">
-      <div className="flex items-center gap-4">
-        <StockAvatar holdings={p.holdings} size={72} name={p.nickname} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Heading level={3} maxLines={1}>
-            {p.nickname}
-          </Heading>
-          <Text type="supporting" color="secondary" maxLines={1}>
-            {p.type_name}
-          </Text>
-          <div>
-            <Badge variant="neutral" label={`${c.score}% compatible`} />
-          </div>
+    <div className="flex h-full flex-col overflow-hidden rounded-[28px] bg-surface shadow-2xl ring-1 ring-white/5">
+      <ProfileHero holdings={p.holdings} nickname={p.nickname} subtitle={p.type_name} className="min-h-44 flex-1" />
+      <div className="flex shrink-0 flex-col gap-3 p-5">
+        <div className="flex items-baseline justify-between">
+          <span className="text-xs font-medium tracking-[0.18em] text-gold uppercase tabular-nums">{c.score}% compatible</span>
+          <span className="text-xs tracking-[0.18em] text-secondary uppercase tabular-nums">Risk {p.risk_score}</span>
         </div>
-      </div>
-      <RiskMeter score={p.risk_score} />
-      <Text as="p" type="large" color="primary" maxLines={3}>
-        {p.bio}
-      </Text>
-      <Text as="p" type="supporting" color="secondary" maxLines={2}>
-        {p.roast}
-      </Text>
-      <div className="flex flex-wrap gap-1.5">
-        {p.holdings.slice(0, 6).map((h) => {
-          const hit = c.shared.includes(h.ticker.toUpperCase())
-          return (
-            <span
-              key={h.ticker}
-              className={`rounded-md border px-2 py-0.5 text-xs font-medium tabular-nums ${hit ? 'border-accent text-accent' : 'border-border text-secondary'}`}
-            >
-              {h.ticker} <span className="opacity-60">{h.weight}%</span>
-            </span>
-          )
-        })}
-      </div>
-      <div className="mt-auto border-t border-border pt-3">
-        <Text as="p" type="supporting" color="secondary" maxLines={3}>
-          {c.reason}
-        </Text>
+        <p className="line-clamp-3 font-display text-2xl leading-snug text-primary">&ldquo;{p.bio}&rdquo;</p>
+        <p className="line-clamp-2 text-sm italic text-secondary">{p.roast}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {p.holdings.slice(0, 5).map((h) => {
+            const hit = c.shared.includes(h.ticker.toUpperCase())
+            return (
+              <span
+                key={h.ticker}
+                className={`rounded-full border px-2.5 py-0.5 text-xs tabular-nums ${hit ? 'border-gold text-gold' : 'border-gold/30 text-secondary'}`}
+              >
+                {h.ticker} <span className="opacity-60">{h.weight}%</span>
+              </span>
+            )
+          })}
+        </div>
+        <p className="line-clamp-2 border-t border-white/10 pt-3 text-sm text-secondary">{c.reason}</p>
       </div>
     </div>
   )
@@ -144,13 +107,13 @@ function TopCard({ s, onSwipe, flyRef }: { s: Scored; onSwipe: (d: Dir) => void;
       <CardBody s={s} />
       <motion.div
         style={{ opacity: likeOpacity }}
-        className="pointer-events-none absolute right-5 top-5 rounded-md border border-accent bg-card px-2.5 py-1 text-sm font-semibold text-accent"
+        className="pointer-events-none absolute left-6 top-6 -rotate-6 rounded-md border-2 border-gold bg-ink/60 px-3 py-1 font-display text-2xl tracking-[0.2em] text-gold uppercase backdrop-blur-sm"
       >
         Like
       </motion.div>
       <motion.div
         style={{ opacity: nopeOpacity }}
-        className="pointer-events-none absolute right-5 top-5 rounded-md border border-border-strong bg-card px-2.5 py-1 text-sm font-semibold text-secondary"
+        className="pointer-events-none absolute right-6 top-6 rotate-6 rounded-md border-2 border-white/60 bg-ink/60 px-3 py-1 font-display text-2xl tracking-[0.2em] text-white uppercase backdrop-blur-sm"
       >
         Pass
       </motion.div>
@@ -244,9 +207,7 @@ export function Deck({ me }: { me: Profile }) {
       {typeof view === 'object' && <Chat key={view.chat.match.id} me={me} match={view.chat.match} other={view.chat.other} onBack={() => setView('matches')} />}
       <div className={`mx-auto h-dvh w-full max-w-md flex-col gap-3 px-4 pb-4 pt-3 ${view === 'deck' ? 'flex' : 'hidden'}`}>
         <header className="flex shrink-0 items-center justify-between">
-          <Text type="large" weight="semibold" color="primary">
-            Ticker
-          </Text>
+          <span className="font-display text-2xl font-semibold tracking-wide text-primary">Ticker</span>
           <div className="flex items-center gap-2">
             <Button
               label="Matches"
@@ -261,7 +222,7 @@ export function Deck({ me }: { me: Profile }) {
 
         <div className="relative min-h-0 flex-1">
           {loading ? (
-            <div className="absolute inset-0 animate-pulse rounded-xl bg-skeleton" />
+            <div className="absolute inset-0 animate-pulse rounded-[28px] bg-skeleton" />
           ) : top ? (
             <>
               {next && (
@@ -275,7 +236,7 @@ export function Deck({ me }: { me: Profile }) {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl border border-border p-8 text-center"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] border border-white/10 p-8 text-center"
             >
               <Heading level={3} justify="center">
                 No one new right now.
@@ -298,9 +259,25 @@ export function Deck({ me }: { me: Profile }) {
         </div>
 
         {top && !loading && (
-          <div className="grid shrink-0 grid-cols-2 gap-3">
-            <Button label="Pass" variant="secondary" size="lg" width="100%" icon={<Icon icon="close" />} onClick={() => flyRef.current?.('left')} />
-            <Button label="Like" variant="primary" size="lg" width="100%" icon={<Icon icon="check" />} onClick={() => flyRef.current?.('right')} />
+          <div className="flex shrink-0 items-center justify-center gap-6">
+            <button
+              type="button"
+              aria-label="Pass"
+              onClick={() => flyRef.current?.('left')}
+              className="flex h-16 w-16 items-center justify-center rounded-full border border-white/15 text-secondary transition hover:border-white/30 hover:text-primary active:scale-95"
+            >
+              <Icon icon="close" />
+            </button>
+            <button
+              type="button"
+              aria-label="Like"
+              onClick={() => flyRef.current?.('right')}
+              className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gold text-ink shadow-lg shadow-gold/20 transition hover:brightness-110 active:scale-95"
+            >
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden>
+                <path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.4 5 6.9 5c2 0 3.6 1.1 4.6 2.6h1C13.5 6.1 15.1 5 17.1 5c3.5 0 5.8 3.4 4.4 6.8C19.5 16.4 12 21 12 21z" />
+              </svg>
+            </button>
           </div>
         )}
 
