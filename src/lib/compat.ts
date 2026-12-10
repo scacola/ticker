@@ -23,19 +23,19 @@ export function compatibility(me: Profile, other: Profile): { score: number; rea
   const high = me.risk_score >= other.risk_score ? me : other
   const low = high === me ? other : me
   const youHigh = high === me
-  const prefix = shared.length ? `You both hold ${list(shared.slice(0, 3))} — ` : ''
+  const prefix = shared.length ? `You both hold ${list(shared.slice(0, 3))}. ` : ''
 
   let lines: string[]
   if (d >= 50)
     lines = youHigh
-      ? [`they'd keep your ${me.risk_score} risk in check.`, `finally, someone to talk you off the ledge at 3am.`, `their calm is the stop-loss you never set.`]
-      : [`they'll bring the thrill to your ${me.risk_score}-risk life.`, `you're the hedge to their YOLO.`, `they're the volatility your portfolio secretly craves.`]
+      ? [`Their ${other.risk_score} risk score offsets your ${me.risk_score}.`, `They play it safe where you don't.`, `A steadier hand next to your ${me.risk_score}-risk portfolio.`]
+      : [`Their ${other.risk_score} risk score adds upside to your ${me.risk_score}.`, `They take the bets you'd skip.`, `More volatility than you, in a good way.`]
   else if (d >= 25)
-    lines = [`different enough to diversify, close enough to agree on dinner.`, `a balanced allocation, emotionally speaking.`, `a ${low.risk_score} meets a ${high.risk_score}: healthy tension, low drawdown.`]
+    lines = [`Different enough to diversify, close enough to agree.`, `A ${low.risk_score} and a ${high.risk_score}: some tension, little drawdown.`, `Balanced risk across the two of you.`]
   else
-    lines = [`same risk appetite, same panic-sell timing.`, `you'll either moon together or bag-hold together.`, `perfectly correlated. Zero diversification, maximum vibes.`]
+    lines = [`Nearly the same appetite for risk.`, `Similar risk scores, similar instincts.`, `You'd likely buy and sell on the same days.`]
 
   const line = pick(lines, seed)
-  const reason = prefix ? prefix + line : line.charAt(0).toUpperCase() + line.slice(1)
+  const reason = prefix + line
   return { score, reason, shared }
 }
