@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ResultCard } from './ResultCard'
-import type { Analysis } from '../lib/types'
+import { Button } from '@astryxdesign/core/Button'
+import { Heading } from '@astryxdesign/core/Heading'
+import { ProgressBar } from '@astryxdesign/core/ProgressBar'
+import { Text } from '@astryxdesign/core/Text'
+import { StockAvatar } from './StockAvatar'
+import type { Holding } from '../lib/types'
 
-const EXAMPLES: (Analysis & { nickname: string })[] = [
+type Example = { nickname: string; type_name: string; risk_score: number; bio: string; holdings: Holding[] }
+
+const EXAMPLES: Example[] = [
   {
     nickname: 'Jake, 29',
-    type_name: 'Diamond Hands Degen',
-    type_emoji: '💎',
+    type_name: 'High-conviction trader',
     risk_score: 88,
-    roast: 'Their stop-loss is "never". Their strategy is "vibes".',
-    bio: 'High risk, high reward. I\'m talking about dating me.',
+    bio: 'Concentrated, impatient, honest about it. Looking for someone who rebalances.',
     holdings: [
       { ticker: 'TSLA', weight: 35 },
       { ticker: 'COIN', weight: 25 },
@@ -20,11 +24,9 @@ const EXAMPLES: (Analysis & { nickname: string })[] = [
   },
   {
     nickname: 'Mina, 31',
-    type_name: 'Index Fund Monk',
-    type_emoji: '🧘',
+    type_name: 'Index investor',
     risk_score: 23,
-    roast: 'Has not opened their brokerage app since 2019 and is thriving.',
-    bio: 'Patient, low-maintenance, compounding quietly. Ask me in 30 years.',
+    bio: 'Three funds, no app notifications. I plan in decades.',
     holdings: [
       { ticker: 'VOO', weight: 50 },
       { ticker: 'VTI', weight: 30 },
@@ -33,11 +35,9 @@ const EXAMPLES: (Analysis & { nickname: string })[] = [
   },
   {
     nickname: 'Leo, 27',
-    type_name: 'AI Hype Rider',
-    type_emoji: '🤖',
+    type_name: 'AI-heavy growth',
     risk_score: 71,
-    roast: 'Their portfolio is just a Jensen Huang fan club membership.',
-    bio: 'Trained on 10,000 earnings calls. Fine-tuned for romance.',
+    bio: 'Mostly semiconductors. Open to diversifying, in life and otherwise.',
     holdings: [
       { ticker: 'NVDA', weight: 45 },
       { ticker: 'AMD', weight: 20 },
@@ -47,11 +47,9 @@ const EXAMPLES: (Analysis & { nickname: string })[] = [
   },
   {
     nickname: 'Grace, 34',
-    type_name: 'Dividend Grandma',
-    type_emoji: '🍵',
+    type_name: 'Dividend collector',
     risk_score: 18,
-    roast: 'Calls a 3% yield "living dangerously".',
-    bio: 'I bring passive income and homemade cookies.',
+    bio: 'Steady income, quarterly check-ins. Calm is a feature.',
     holdings: [
       { ticker: 'KO', weight: 30 },
       { ticker: 'JNJ', weight: 25 },
@@ -63,47 +61,82 @@ const EXAMPLES: (Analysis & { nickname: string })[] = [
 
 const dirOf = (k: number) => (k % 3 === 1 ? -1 : 1)
 
+function PreviewCard({ p }: { p: Example }) {
+  return (
+    <div className="flex h-full w-full select-none flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-md">
+      <div className="flex items-center gap-3">
+        <StockAvatar holdings={p.holdings} size={48} name={p.nickname} />
+        <div className="flex min-w-0 flex-col">
+          <Text weight="semibold" maxLines={1}>
+            {p.nickname}
+          </Text>
+          <Text type="supporting" color="secondary" maxLines={1}>
+            {p.type_name}
+          </Text>
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex justify-between">
+          <Text type="supporting" color="secondary">
+            Risk
+          </Text>
+          <Text type="supporting" color="secondary" hasTabularNumbers>
+            {p.risk_score}/100
+          </Text>
+        </div>
+        <ProgressBar label="Risk score" isLabelHidden value={p.risk_score} />
+      </div>
+      <Text as="p" display="block" type="supporting">
+        {p.bio}
+      </Text>
+      <div className="mt-auto flex flex-wrap gap-1.5">
+        {p.holdings.map((h) => (
+          <span key={h.ticker} className="rounded-md border border-border px-1.5 py-0.5">
+            <Text type="supporting" color="secondary">
+              {h.ticker}
+            </Text>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function Landing({ onStart }: { onStart: () => void }) {
   const [i, setI] = useState(0)
 
   useEffect(() => {
-    const t = setInterval(() => setI((n) => n + 1), 2500)
+    const t = setInterval(() => setI((n) => n + 1), 2800)
     return () => clearInterval(t)
   }, [])
 
   return (
-    <div className="relative min-h-dvh overflow-hidden">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-flame-500/25 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-40 right-0 h-80 w-80 rounded-full bg-flame-400/15 blur-[120px]" />
-
-      <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-8 pt-6">
-        <header className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-flame-500 to-flame-400 text-base shadow-lg shadow-flame-500/30">
-            📈
-          </span>
-          <span className="bg-gradient-to-r from-flame-500 to-flame-400 bg-clip-text text-2xl font-black tracking-tight text-transparent">
+    <div className="min-h-dvh bg-body">
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-8 pt-6">
+        <header className="flex items-center justify-between">
+          <Text weight="bold" size="lg">
             Ticker
-          </span>
+          </Text>
+          <Text type="supporting" color="secondary">
+            Beta
+          </Text>
         </header>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mt-8 text-center"
+          transition={{ duration: 0.4 }}
+          className="mt-12 flex flex-col gap-4"
         >
-          <h1 className="text-[2.6rem] font-black leading-[1.05] tracking-tight">
-            Tinder, but for
-            <br />
-            <span className="bg-gradient-to-r from-flame-500 to-flame-400 bg-clip-text text-transparent">your portfolio</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-sm text-[15px] leading-relaxed text-neutral-400">
-            Your holdings say more about you than your bio. Get roasted, then swipe on people whose risk appetite
-            completes yours.
-          </p>
+          <Heading level={1} type="display-2" textWrap="balance">
+            Tinder, but for your portfolio
+          </Heading>
+          <Text as="p" display="block" type="large" color="secondary" textWrap="pretty">
+            Upload your holdings. We read your risk profile and match you with someone who balances it.
+          </Text>
         </motion.div>
 
-        <div className="relative mx-auto mt-10 aspect-[3/4] w-[min(72vw,280px)]">
+        <div className="relative mx-auto mt-12 h-72 w-full max-w-[18rem]">
           <AnimatePresence initial={false}>
             {[2, 1, 0].map((off) => {
               const k = i + off
@@ -113,31 +146,31 @@ export function Landing({ onStart }: { onStart: () => void }) {
                   key={k}
                   className="absolute inset-0"
                   style={{ zIndex: 10 - off }}
-                  initial={{ scale: 0.8, y: 50, opacity: 0 }}
+                  initial={{ scale: 0.9, y: 24, opacity: 0 }}
                   animate={{
-                    scale: 1 - off * 0.06,
-                    y: off * 20,
-                    rotate: off === 0 ? 0 : off === 1 ? -3 : 4,
+                    scale: 1 - off * 0.04,
+                    y: off * 12,
+                    rotate: off === 0 ? 0 : off === 1 ? -1.5 : 2,
                     x: 0,
-                    opacity: off === 2 ? 0.6 : 1,
+                    opacity: off === 2 ? 0.5 : 1,
                   }}
-                  exit={{ x: d * 380, y: -30, rotate: d * 24, opacity: 0, transition: { duration: 0.55, ease: 'easeIn' } }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+                  exit={{ x: d * 320, rotate: d * 10, opacity: 0, transition: { duration: 0.45, ease: 'easeIn' } }}
+                  transition={{ type: 'spring', stiffness: 220, damping: 28 }}
                 >
-                  <ResultCard profile={EXAMPLES[k % EXAMPLES.length]} />
+                  <PreviewCard p={EXAMPLES[k % EXAMPLES.length]} />
                   {off === 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 1.6 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 1.5, duration: 0.25 }}
-                      className={`absolute top-8 rounded-xl border-4 px-3 py-1 text-3xl font-black tracking-widest ${
-                        d > 0
-                          ? 'left-6 -rotate-12 border-emerald-400 text-emerald-400'
-                          : 'right-6 rotate-12 border-rose-500 text-rose-500'
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 1.8, duration: 0.2 }}
+                      className={`absolute top-5 right-5 rounded-full border px-2.5 py-0.5 ${
+                        d > 0 ? 'border-border-success bg-success-muted' : 'border-border bg-muted'
                       }`}
                     >
-                      {d > 0 ? 'LIKE' : 'NOPE'}
-                    </motion.div>
+                      <Text type="supporting" weight="semibold" color={d > 0 ? 'primary' : 'secondary'}>
+                        {d > 0 ? 'Like' : 'Pass'}
+                      </Text>
+                    </motion.span>
                   )}
                 </motion.div>
               )
@@ -145,16 +178,11 @@ export function Landing({ onStart }: { onStart: () => void }) {
           </AnimatePresence>
         </div>
 
-        <div className="mt-auto pt-12">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={onStart}
-            className="w-full rounded-full bg-gradient-to-r from-flame-500 to-flame-400 py-4 text-lg font-bold shadow-xl shadow-flame-500/30"
-          >
-            Find my match
-          </motion.button>
-          <p className="mt-3 text-center text-xs text-neutral-500">No sign-up. 30 seconds. Mildly humbling.</p>
+        <div className="mt-auto flex flex-col gap-3 pt-12">
+          <Button label="Get started" variant="primary" size="lg" width="100%" onClick={onStart} />
+          <Text type="supporting" color="secondary" justify="center" display="block">
+            No sign-up. Takes about 30 seconds.
+          </Text>
         </div>
       </div>
     </div>
