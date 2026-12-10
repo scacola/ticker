@@ -15,6 +15,7 @@ Then create an investor dating profile:
 - risk_score: integer 0-100 (0 = bonds and cash, 100 = leveraged meme YOLO)
 - roast: one funny line, max ~120 chars, teasing their portfolio, never mean about protected traits
 - bio: one flirty dating bio line in first person, max ~100 chars, referencing their holdings
+roast and bio must contain no emojis, no hashtags and no clichés. Write them like a sharp human writer: specific, dry, understated. No exclamation marks.
 Return ONLY JSON: {"type_name":string,"type_emoji":string,"risk_score":number,"roast":string,"bio":string,"holdings":[{"ticker":string,"weight":number}]}
 If the image is not a portfolio/brokerage screenshot, return {"error":"not_a_portfolio"}.`
 

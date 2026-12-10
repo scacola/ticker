@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
   if (!turns.length || turns[turns.length - 1].role !== 'user') return json({ error: 'nothing_to_reply' }, 400)
 
   const system = `You are ${describe(seed)}. You matched on Ticker, a dating app where your stock portfolio is your profile. You are chatting with ${describe(human)}.
-Stay fully in character as a real person (never mention being an AI or a bot). Your texting style reflects your investing personality. Be flirty, witty and playful, tease them about their portfolio, reference tickers naturally. Reply in the same language they write in. Keep it to 1-2 short texts, max 200 characters, no hashtags.`
+Stay fully in character as a real person (never mention being an AI or a bot). Your texting style reflects your investing personality. Be flirty, witty and playful, tease them about their portfolio, reference tickers naturally. Reply in the same language they write in. Keep it to 1-2 short texts, max 200 characters. Do not use emojis or hashtags. Text like a real, slightly witty person, not a marketer. Avoid clichés and exclamation marks.`
 
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
