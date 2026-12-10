@@ -152,7 +152,7 @@ export function Deck({ me }: { me: Profile }) {
 
   const load = useCallback(async () => {
     const [{ data: likes }, { data: matches }] = await Promise.all([
-      supabase.from('likes').select('likee_id').eq('liker_id', me.id),
+      supabase.from('likes').select('likee_id').eq('liker_id', me.id).eq('liked', true),
       supabase.from('matches').select('id'),
     ])
     for (const m of matches ?? []) seen.current.add(m.id)
@@ -235,7 +235,7 @@ export function Deck({ me }: { me: Profile }) {
         </div>
       </header>
 
-      <div className="relative min-h-[540px] flex-1">
+      <div className="relative min-h-[420px] flex-1">
         {loading ? (
           <div className="absolute inset-0 animate-pulse rounded-3xl bg-white/5" />
         ) : top ? (
