@@ -9,7 +9,7 @@ function Portrait({ p, from }: { p: Profile; from: -1 | 1 }) {
       initial={{ x: from * 32, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.15 }}
-      className={`rounded-full bg-ink p-1 ring-2 ring-gold ${from === 1 ? '-ml-4' : 'z-10'}`}
+      className={`rounded-full bg-cb-surface-dark p-1 ring-2 ring-white/80 ${from === 1 ? '-ml-4' : 'z-10'}`}
     >
       <StockAvatar holdings={p.holdings} size={96} name={p.nickname} />
     </motion.div>
@@ -26,7 +26,7 @@ export function MatchModal({ me, other, onClose, onMessage }: { me: Profile; oth
       role="dialog"
       aria-modal="true"
       aria-label="It's a match"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 px-6 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-cb-surface-dark px-6 text-white"
     >
       <motion.div
         initial={{ y: 20, opacity: 0 }}
@@ -36,8 +36,8 @@ export function MatchModal({ me, other, onClose, onMessage }: { me: Profile; oth
         className="flex w-full max-w-sm flex-col items-center gap-6 text-center"
       >
         <div className="flex flex-col items-center gap-2">
-          <span className="text-xs tracking-[0.3em] text-gold uppercase">New match</span>
-          <h2 className="font-display text-5xl leading-none font-semibold italic text-white">It's a match</h2>
+          <span className="text-cb-caption font-medium tracking-[0.2em] text-cb-on-dark-soft uppercase">New match</span>
+          <h2 className="font-cb-display text-cb-display-sm leading-none font-normal tracking-tight text-white">It's a match</h2>
         </div>
 
         <div className="flex items-center justify-center">
@@ -46,18 +46,18 @@ export function MatchModal({ me, other, onClose, onMessage }: { me: Profile; oth
         </div>
 
         <div className="flex flex-col items-center gap-2">
-          <p className="text-base text-secondary">You and {other.nickname} balance each other out.</p>
-          <span className="text-sm tracking-[0.18em] text-gold uppercase tabular-nums">{score}% compatible</span>
-          <p className="line-clamp-3 text-sm text-secondary">{reason}</p>
+          <p className="text-cb-body-md text-white">You and {other.nickname} balance each other out.</p>
+          <span className="font-cb-mono text-cb-body-md text-[#3d7bff] tabular-nums">{score}% compatible</span>
+          <p className="line-clamp-3 text-cb-body-sm text-cb-on-dark-soft">{reason}</p>
         </div>
 
         <div className="flex w-full flex-col gap-3">
           {onMessage && (
-            <button type="button" onClick={onMessage} className="h-12 w-full rounded-full bg-gold font-medium text-ink transition hover:brightness-110 active:scale-[0.98]">
+            <button type="button" onClick={onMessage} className="h-12 w-full rounded-cb-pill bg-cb-primary font-medium text-white transition hover:brightness-110 active:scale-[0.98]">
               Send a message
             </button>
           )}
-          <button type="button" onClick={onClose} className="h-12 w-full rounded-full border border-white/15 text-primary transition hover:border-white/30 active:scale-[0.98]">
+          <button type="button" onClick={onClose} className="h-12 w-full rounded-cb-pill border border-white/30 font-medium text-white transition hover:border-white/60 active:scale-[0.98]">
             Keep swiping
           </button>
         </div>

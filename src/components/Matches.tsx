@@ -3,7 +3,6 @@ import { motion } from 'motion/react'
 import { supabase } from '../lib/supabase'
 import { compatibility } from '../lib/compat'
 import type { Match, Message, Profile } from '../lib/types'
-import { Button } from '@astryxdesign/core/Button'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { Icon } from '@astryxdesign/core/Icon'
 import { StockAvatar } from './StockAvatar'
@@ -44,16 +43,16 @@ export function Matches({ me, onOpen, onBack }: { me: Profile; onOpen: (match: M
   }, [me.id])
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-body px-4 pb-6 pt-4 text-primary">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-white px-4 pb-6 pt-4 text-cb-ink">
       <header className="mb-4 flex items-center gap-2">
         <IconButton label="Back" variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
-        <h2 className="font-display text-2xl tracking-wide">Matches</h2>
+        <h2 className="font-cb-display text-cb-title-lg font-normal tracking-tight text-cb-ink">Matches</h2>
       </header>
 
       {rows === null ? (
         <div className="flex flex-col gap-2">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-lg bg-skeleton" />
+            <div key={i} className="h-16 animate-pulse rounded-cb-xl bg-cb-surface-strong" />
           ))}
         </div>
       ) : rows.length === 0 ? (
@@ -62,28 +61,30 @@ export function Matches({ me, onOpen, onBack }: { me: Profile; onOpen: (match: M
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-1 flex-col items-center justify-center gap-2 text-center"
         >
-          <h3 className="font-display text-3xl italic">No matches yet</h3>
-          <p className="text-sm text-secondary">Like a few profiles and they will show up here.</p>
+          <h3 className="font-cb-display text-cb-title-lg font-normal tracking-tight text-cb-ink">No matches yet</h3>
+          <p className="text-cb-body-sm text-cb-body">Like a few profiles and they will show up here.</p>
           <div className="mt-3">
-            <Button label="Keep swiping" variant="primary" onClick={onBack} />
+            <button type="button" onClick={onBack} className="h-11 rounded-cb-pill bg-cb-primary px-6 font-medium text-white transition hover:brightness-110 active:scale-[0.98]">
+              Keep swiping
+            </button>
           </div>
         </motion.div>
       ) : (
-        <ul className="flex flex-col divide-y divide-border">
+        <ul className="flex flex-col divide-y divide-cb-hairline">
           {rows.map(({ match, other, last }, i) => (
             <motion.li key={match.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
               <button
                 onClick={() => onOpen(match, other)}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors hover:bg-overlay-hover"
+                className="flex w-full items-center gap-3 rounded-2xl px-2 py-3 text-left transition-colors hover:bg-cb-surface-soft"
               >
                 <StockAvatar holdings={other.holdings} size={48} name={other.nickname} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-medium">{other.nickname}</span>
-                    <span className="shrink-0 text-xs tabular-nums text-secondary">{compatibility(me, other).score}% match</span>
+                    <span className="truncate font-medium text-cb-ink">{other.nickname}</span>
+                    <span className="shrink-0 font-cb-mono text-cb-caption text-cb-primary tabular-nums">{compatibility(me, other).score}% match</span>
                   </span>
-                  <span className="block truncate text-xs text-secondary">{other.type_name}</span>
-                  <span className={`block truncate text-sm ${last ? 'text-secondary' : 'font-medium text-primary'}`}>
+                  <span className="block truncate text-cb-caption text-cb-muted">{other.type_name}</span>
+                  <span className={`block truncate text-cb-body-sm ${last ? 'text-cb-body' : 'font-medium text-cb-primary'}`}>
                     {last ? `${last.sender_id === me.id ? 'You: ' : ''}${last.body}` : 'New match'}
                   </span>
                 </span>
