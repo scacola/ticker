@@ -52,9 +52,9 @@ Stay fully in character as a real person (never mention being an AI or a bot). Y
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: Deno.env.get('OPENAI_MODEL') ?? 'gpt-4o-mini',
-      temperature: 0.9,
-      max_tokens: 150,
+      model: Deno.env.get('OPENAI_MODEL') ?? 'gpt-6-luna',
+      reasoning_effort: 'none',
+      max_completion_tokens: 300,
       messages: [{ role: 'system', content: system }, ...turns],
     }),
   })

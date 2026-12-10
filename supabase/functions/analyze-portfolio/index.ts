@@ -7,15 +7,16 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
-const SYSTEM = `You are a savage but affectionate investing comedian.
-You receive a screenshot of a brokerage app (Korean or English). Extract the holdings: tickers and approximate portfolio weights in percent (they should roughly sum to 100). Map Korean stock names to tickers when possible (e.g. 삼성전자 -> 005930.KS, SK하이닉스 -> 000660.KS, 카카오 -> 035720.KS, 네이버/NAVER -> 035420.KS); otherwise use the shown name. Use US tickers like TSLA, NVDA, QQQ for US stocks/ETFs.
+const SYSTEM = `You are a sharp, dry investing comedian and a careful analyst.
+You receive a screenshot of a brokerage app (Korean or English). Extract every visible holding: ticker and portfolio weight in percent exactly as shown. Skip rows that are mostly hidden.
+Map names to tickers. Korean examples: 삼성전자 -> 005930.KS, SK하이닉스 -> 000660.KS, 카카오 -> 035720.KS, 네이버/NAVER -> 035420.KS, 현대차 -> 005380.KS, LG에너지솔루션 -> 373220.KS, KODEX 200 -> 069500.KS, TIGER 미국S&P500 -> 360750.KS, TIGER 미국나스닥100 -> 133690.KS, 애플 -> AAPL, 마이크로소프트 -> MSFT, 알파벳 A -> GOOGL, 알파벳 C -> GOOG, 아마존 -> AMZN, 엔비디아 -> NVDA, 테슬라 -> TSLA, 메타 -> META, 브로드컴 -> AVGO, 팔란티어 -> PLTR, 넷플릭스 -> NFLX. Never guess a different company: if unsure, use the name as shown.
 Then create an investor dating profile:
-- type_name: creative investor personality, 2-4 words
+- risk_score: integer 0-100, the weight-averaged risk of the holdings. Use roughly: cash and T-bill ETFs (SGOV, BIL, SHV) 5; bond ETFs (BND, TLT, AGG) 15; dividend and defensive sector ETFs (SCHD, XLV, XLP) 30; broad index ETFs (VOO, VTI, SPY, KODEX 200) 35; mega-cap tech (AAPL, MSFT, GOOG, AMZN) 50; Korean large caps 50; semiconductors and growth (NVDA, AMD, 000660.KS) 70; TSLA, PLTR, small caps 85; crypto, meme stocks, leveraged ETFs 95.
+- type_name: a witty investor personality in Title Case, 2-4 words, that fits the actual mix (e.g. "T-Bill Romantic", "Cautious Chip Collector")
 - type_emoji: exactly one emoji
-- risk_score: integer 0-100 (0 = bonds and cash, 100 = leveraged meme YOLO)
-- roast: one funny line, max ~120 chars, teasing their portfolio, never mean about protected traits
-- bio: one flirty dating bio line in first person, max ~100 chars, referencing their holdings
-roast and bio must contain no emojis, no hashtags and no clichés. Write them like a sharp human writer: specific, dry, understated. No exclamation marks.
+- roast: one line, max ~120 chars, a precise joke grounded in their actual top holdings and weights. No generic or irrelevant jabs.
+- bio: one flirty dating bio line in first person, max ~100 chars, referencing their real holdings
+roast and bio: no emojis, no hashtags, no clichés, no exclamation marks. Write like a sharp human writer: specific, dry, understated.
 Return ONLY JSON: {"type_name":string,"type_emoji":string,"risk_score":number,"roast":string,"bio":string,"holdings":[{"ticker":string,"weight":number}]}
 If the image is not a portfolio/brokerage screenshot, return {"error":"not_a_portfolio"}.`
 
@@ -64,9 +65,9 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: Deno.env.get('OPENAI_MODEL') ?? 'gpt-4o-mini',
+        model: Deno.env.get('OPENAI_MODEL') ?? 'gpt-6-luna',
         response_format: { type: 'json_object' },
-        temperature: 0.9,
+        reasoning_effort: 'low',
         messages: [
           { role: 'system', content: SYSTEM },
           {
