@@ -4,6 +4,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { supabase } from '../lib/supabase'
 import { compatibility } from '../lib/compat'
 import type { Match, Message, Profile } from '../lib/types'
+import { IconButton } from '@astryxdesign/core/IconButton'
+import { Icon } from '@astryxdesign/core/Icon'
+import { StockAvatar } from './StockAvatar'
 
 const merge = (list: Message[], m: Message) =>
   list.some((x) => x.id === m.id) ? list : [...list, m].sort((x, y) => x.created_at.localeCompare(y.created_at))
@@ -21,9 +24,9 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
 
   const icebreakers = useMemo(
     () => [
-      c.shared[0] ? `So… how do you feel about ${c.shared[0]}?` : `What's the one stock you'd never sell?`,
-      `What's your worst trade ever?`,
-      other.risk_score >= 50 ? `Would you rather: 10% guaranteed or 50/50 for 3x?` : `Index funds on a first date: romantic or boring?`,
+      `How do you feel about ${c.shared[0] ?? 'NVDA'} right now?`,
+      `Worst trade you've made?`,
+      other.risk_score >= 50 ? `What would make you sell everything?` : `Index funds or stock picking?`,
     ],
     [c.shared, other.risk_score],
   )
@@ -81,49 +84,39 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
   }
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-md flex-col">
-      <header className="flex shrink-0 items-center gap-3 border-b border-white/10 bg-neutral-950/90 px-4 py-3 backdrop-blur">
-        <button onClick={onBack} aria-label="Back" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-xl text-white/80 transition hover:bg-white/15">
-          ‹
-        </button>
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 p-0.5">
-          <span className="grid size-full place-items-center rounded-full bg-neutral-900 text-xl">{other.type_emoji}</span>
-        </span>
+    <div className="mx-auto flex h-dvh w-full max-w-md flex-col bg-body text-primary">
+      <header className="flex shrink-0 items-center gap-3 border-b border-border bg-body px-2 py-2">
+        <IconButton label="Back" variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
+        <StockAvatar holdings={other.holdings} size={36} name={other.nickname} />
         <div className="min-w-0 flex-1">
-          <div className="truncate font-bold leading-tight">{other.nickname}</div>
-          <div className="truncate text-xs font-medium text-flame-400">{other.type_name}</div>
+          <div className="truncate text-sm font-semibold leading-tight">{other.nickname}</div>
+          <div className="truncate text-xs text-secondary">{other.type_name}</div>
         </div>
-        <span className="shrink-0 rounded-full bg-gradient-to-r from-flame-500 to-flame-400 px-3 py-1 text-xs font-bold shadow-lg shadow-flame-500/30">
-          💘 {c.score}%
-        </span>
+        <span className="shrink-0 pr-2 text-xs tabular-nums text-secondary">{c.score}% match</span>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {loaded && messages.length === 0 && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 py-8 text-center">
-            <span className="grid size-24 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 p-1 shadow-2xl shadow-flame-500/30">
-              <span className="grid size-full place-items-center rounded-full bg-neutral-900 text-5xl">{other.type_emoji}</span>
-            </span>
-            <p className="text-lg font-bold">You matched with {other.nickname}</p>
-            <p className="max-w-xs text-sm text-white/55">{c.reason}</p>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-white/40">Break the ice</p>
-            <div className="flex flex-col items-center gap-2">
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-2 py-8 text-center">
+            <StockAvatar holdings={other.holdings} size={72} name={other.nickname} />
+            <p className="mt-2 text-base font-semibold">You matched with {other.nickname}</p>
+            <p className="max-w-xs text-sm text-secondary">{c.reason}</p>
+            <div className="mt-5 flex w-full flex-col items-stretch gap-2">
               {icebreakers.map((q) => (
-                <motion.button
+                <button
                   key={q}
-                  whileTap={{ scale: 0.96 }}
                   disabled={sending}
                   onClick={() => send(q)}
-                  className="rounded-full border border-flame-500/40 bg-flame-500/10 px-4 py-2 text-sm font-medium text-white/90 transition hover:bg-flame-500/20"
+                  className="rounded-lg border border-border bg-surface px-4 py-2.5 text-left text-sm text-primary transition-colors hover:bg-overlay-hover disabled:opacity-50"
                 >
                   {q}
-                </motion.button>
+                </button>
               ))}
             </div>
           </motion.div>
         )}
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1">
           {messages.map((m, i) => {
             const mine = m.sender_id === me.id
             const prev = messages[i - 1]
@@ -131,16 +124,15 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
             return (
               <motion.div
                 key={m.id}
-                initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                className={`flex ${mine ? 'justify-end' : 'justify-start'} ${gap && i ? 'mt-2' : ''}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                className={`flex ${mine ? 'justify-end' : 'justify-start'} ${gap && i ? 'mt-3' : ''}`}
               >
                 <div
                   title={time(m.created_at)}
-                  className={`max-w-[78%] whitespace-pre-wrap break-words px-4 py-2.5 text-[15px] leading-snug ${
-                    mine
-                      ? 'rounded-3xl rounded-br-lg bg-gradient-to-r from-flame-500 to-flame-400 text-white shadow-md shadow-flame-500/20'
-                      : 'rounded-3xl rounded-bl-lg bg-neutral-800 text-white/90'
+                  className={`max-w-[78%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-snug ${
+                    mine ? 'rounded-br-md bg-accent text-on-accent' : 'rounded-bl-md border border-border bg-surface text-primary'
                   }`}
                 >
                   {m.body}
@@ -150,14 +142,14 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
           })}
           <AnimatePresence>
             {typing && (
-              <motion.div key="typing" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 flex justify-start">
-                <div className="flex items-center gap-1 rounded-3xl rounded-bl-lg bg-neutral-800 px-4 py-3.5" aria-label="typing…">
+              <motion.div key="typing" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 flex justify-start">
+                <div className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-border bg-surface px-3.5 py-3" aria-label={`${other.nickname} is typing`}>
                   {[0, 1, 2].map((d) => (
                     <motion.span
                       key={d}
-                      className="block size-2 rounded-full bg-white/60"
-                      animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
-                      transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }}
+                      className="block size-1.5 rounded-full bg-current text-secondary"
+                      animate={{ opacity: [0.3, 1, 0.3] }}
+                      transition={{ duration: 1, repeat: Infinity, delay: d * 0.18 }}
                     />
                   ))}
                 </div>
@@ -168,23 +160,16 @@ export function Chat({ me, match, other, onBack }: { me: Profile; match: Match; 
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="flex shrink-0 items-center gap-2 border-t border-white/10 bg-neutral-950 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+      <form onSubmit={onSubmit} className="flex shrink-0 items-center gap-2 border-t border-border bg-body px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={500}
-          placeholder="Type a message…"
-          className="min-w-0 flex-1 rounded-full border border-white/10 bg-neutral-900 px-4 py-3 text-[15px] text-white outline-none placeholder:text-white/35 focus:border-flame-500/60"
+          placeholder="Message"
+          aria-label="Message"
+          className="min-w-0 flex-1 rounded-full border border-border bg-surface px-4 py-2.5 text-[15px] text-primary outline-none placeholder:text-secondary focus:border-border-strong"
         />
-        <motion.button
-          type="submit"
-          whileTap={{ scale: 0.9 }}
-          disabled={!text.trim() || sending}
-          aria-label="Send"
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 text-lg font-bold text-white shadow-lg shadow-flame-500/30 transition disabled:opacity-40"
-        >
-          ➤
-        </motion.button>
+        <IconButton type="submit" label="Send" variant="primary" icon={<Icon icon="arrowUp" />} isDisabled={!text.trim() || sending} />
       </form>
     </div>
   )
