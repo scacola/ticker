@@ -9,8 +9,13 @@ export type Analysis = {
   holdings: Holding[]
 }
 
+export type Gender = 'man' | 'woman'
+export type Interest = 'men' | 'women' | 'everyone'
+
 export type Profile = Analysis & {
   id: string
+  gender: Gender | null
+  interested_in: Interest
   user_id: string | null
   nickname: string
   is_seed: boolean
