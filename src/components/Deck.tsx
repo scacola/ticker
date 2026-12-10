@@ -6,8 +6,11 @@ import { supabase } from '../lib/supabase'
 import { compatibility } from '../lib/compat'
 import type { Match, Profile } from '../lib/types'
 import { MatchModal } from './MatchModal'
+import { Matches } from './Matches'
+import { Chat } from './Chat'
 
 type Dir = 'left' | 'right'
+type View = 'deck' | 'matches' | { chat: { match: Match; other: Profile } }
 type Scored = { p: Profile; c: ReturnType<typeof compatibility> }
 
 function order(me: Profile, list: Profile[]): Scored[] {
@@ -145,7 +148,8 @@ export function Deck({ me }: { me: Profile }) {
   const [queue, setQueue] = useState<Scored[]>([])
   const [loading, setLoading] = useState(true)
   const [matchCount, setMatchCount] = useState(0)
-  const [matched, setMatched] = useState<Profile | null>(null)
+  const [matched, setMatched] = useState<{ match: Match; other: Profile } | null>(null)
+  const [view, setView] = useState<View>('deck')
   const seen = useRef(new Set<string>())
   const known = useRef(new Map<string, Profile>())
   const flyRef = useRef<((d: Dir) => void) | null>(null)
@@ -178,7 +182,7 @@ export function Deck({ me }: { me: Profile }) {
         other = data as Profile
         known.current.set(otherId, other)
       }
-      setMatched(other)
+      setMatched({ match: m, other })
     },
     [me.id],
   )
@@ -219,82 +223,97 @@ export function Deck({ me }: { me: Profile }) {
   const next = queue[1]
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-6 pt-4">
-      <header className="mb-4 flex items-center justify-between">
-        <span className="bg-gradient-to-r from-flame-500 to-flame-400 bg-clip-text text-2xl font-black tracking-tight text-transparent">
-          Ticker
-        </span>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80">
-            💞 Matches <span className="text-flame-400">({matchCount})</span>
+    <>
+      {view === 'matches' && <Matches me={me} onBack={() => setView('deck')} onOpen={(match, other) => setView({ chat: { match, other } })} />}
+      {typeof view === 'object' && <Chat key={view.chat.match.id} me={me} match={view.chat.match} other={view.chat.other} onBack={() => setView('matches')} />}
+      <div className={`mx-auto min-h-dvh w-full max-w-md flex-col px-4 pb-6 pt-4 ${view === 'deck' ? 'flex' : 'hidden'}`}>
+        <header className="mb-4 flex items-center justify-between">
+          <span className="bg-gradient-to-r from-flame-500 to-flame-400 bg-clip-text text-2xl font-black tracking-tight text-transparent">
+            Ticker
           </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-white/10 py-1 pl-1 pr-3 text-xs font-semibold">
-            <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 text-sm">{me.type_emoji}</span>
-            {me.nickname}
-          </span>
-        </div>
-      </header>
-
-      <div className="relative min-h-[420px] flex-1">
-        {loading ? (
-          <div className="absolute inset-0 animate-pulse rounded-3xl bg-white/5" />
-        ) : top ? (
-          <>
-            {next && (
-              <div key={next.p.id} className="absolute inset-0 translate-y-3 scale-95 opacity-60">
-                <CardBody s={next} />
-              </div>
-            )}
-            <TopCard key={top.p.id} s={top} onSwipe={onSwipe} flyRef={flyRef} />
-          </>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-white/15 p-8 text-center"
-          >
-            <span className="text-6xl">📉</span>
-            <h3 className="text-2xl font-bold">You've swiped the whole market.</h3>
-            <p className="text-sm text-white/60">New investors are joining all the time. Check back for fresh tickers.</p>
-            <button
-              onClick={() => {
-                setLoading(true)
-                load()
-              }}
-              className="mt-2 rounded-full bg-gradient-to-r from-flame-500 to-flame-400 px-6 py-3 font-bold shadow-lg shadow-flame-500/30"
-            >
-              Refresh
+          <div className="flex items-center gap-2">
+            <button onClick={() => setView('matches')} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:bg-white/15">
+              💞 Matches <span className="text-flame-400">({matchCount})</span>
             </button>
-          </motion.div>
-        )}
-      </div>
+            <span className="flex items-center gap-1.5 rounded-full bg-white/10 py-1 pl-1 pr-3 text-xs font-semibold">
+              <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 text-sm">{me.type_emoji}</span>
+              {me.nickname}
+            </span>
+          </div>
+        </header>
 
-      {top && !loading && (
-        <div className="mt-6 flex items-center justify-center gap-8">
-          <motion.button
-            whileTap={{ scale: 0.85 }}
-            whileHover={{ scale: 1.08 }}
-            onClick={() => flyRef.current?.('left')}
-            aria-label="Pass"
-            className="grid size-16 place-items-center rounded-full border-2 border-flame-500/60 bg-neutral-900 text-2xl font-bold text-flame-500 shadow-lg"
-          >
-            ✕
-          </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.85 }}
-            whileHover={{ scale: 1.08 }}
-            onClick={() => flyRef.current?.('right')}
-            aria-label="Like"
-            className="grid size-20 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 text-3xl text-white shadow-xl shadow-flame-500/40"
-          >
-            ♥
-          </motion.button>
+        <div className="relative min-h-[420px] flex-1">
+          {loading ? (
+            <div className="absolute inset-0 animate-pulse rounded-3xl bg-white/5" />
+          ) : top ? (
+            <>
+              {next && (
+                <div key={next.p.id} className="absolute inset-0 translate-y-3 scale-95 opacity-60">
+                  <CardBody s={next} />
+                </div>
+              )}
+              <TopCard key={top.p.id} s={top} onSwipe={onSwipe} flyRef={flyRef} />
+            </>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-white/15 p-8 text-center"
+            >
+              <span className="text-6xl">📉</span>
+              <h3 className="text-2xl font-bold">You've swiped the whole market.</h3>
+              <p className="text-sm text-white/60">New investors are joining all the time. Check back for fresh tickers.</p>
+              <button
+                onClick={() => {
+                  setLoading(true)
+                  load()
+                }}
+                className="mt-2 rounded-full bg-gradient-to-r from-flame-500 to-flame-400 px-6 py-3 font-bold shadow-lg shadow-flame-500/30"
+              >
+                Refresh
+              </button>
+            </motion.div>
+          )}
         </div>
-      )}
 
-      <AnimatePresence>
-        {matched && <MatchModal key={matched.id} me={me} other={matched} onClose={() => setMatched(null)} />}
-      </AnimatePresence>
-    </div>
+        {top && !loading && (
+          <div className="mt-6 flex items-center justify-center gap-8">
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              whileHover={{ scale: 1.08 }}
+              onClick={() => flyRef.current?.('left')}
+              aria-label="Pass"
+              className="grid size-16 place-items-center rounded-full border-2 border-flame-500/60 bg-neutral-900 text-2xl font-bold text-flame-500 shadow-lg"
+            >
+              ✕
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              whileHover={{ scale: 1.08 }}
+              onClick={() => flyRef.current?.('right')}
+              aria-label="Like"
+              className="grid size-20 place-items-center rounded-full bg-gradient-to-br from-flame-500 to-flame-400 text-3xl text-white shadow-xl shadow-flame-500/40"
+            >
+              ♥
+            </motion.button>
+          </div>
+        )}
+
+        <AnimatePresence>
+          {matched && (
+            <MatchModal
+              key={matched.match.id}
+              me={me}
+              other={matched.other}
+              onClose={() => setMatched(null)}
+              onMessage={() => {
+                setView({ chat: matched })
+                setMatched(null)
+              }}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   )
 }
