@@ -36,3 +36,5 @@ html, body, #root { height: 100%; }
   color: #0a0b0d;
   min-height: 100%;
 }
+
+.font-cb-mono { font-variant-numeric: tabular-nums; letter-spacing: 0; }

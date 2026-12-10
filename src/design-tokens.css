@@ -25,7 +25,7 @@
 
   --font-cb-display: "Coinbase Display", "Inter", -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-cb-sans: "Coinbase Sans", "Inter", -apple-system, system-ui, sans-serif;
-  --font-cb-mono: "Coinbase Mono", ui-monospace, "SF Mono", monospace;
+  --font-cb-mono: "Coinbase Mono", "Inter", -apple-system, system-ui, sans-serif;
 
   --text-cb-display-mega: 80px;
   --text-cb-display-mega--line-height: 1;
