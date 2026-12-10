@@ -20,3 +20,5 @@ export type Profile = Analysis & {
 export type Match = { id: string; a: string; b: string; created_at: string }
 
 export type Like = { liker_id: string; likee_id: string; liked: boolean }
+
+export type Message = { id: string; match_id: string; sender_id: string; body: string; created_at: string }
