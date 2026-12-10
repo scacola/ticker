@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button } from '@astryxdesign/core/Button'
-import { Heading } from '@astryxdesign/core/Heading'
 import { Spinner } from '@astryxdesign/core/Spinner'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
@@ -114,7 +113,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
               }}
             >
               <div className="flex flex-col gap-2">
-                <Heading level={2}>What should we call you?</Heading>
+                <h2 className="font-display text-4xl leading-tight font-medium text-primary">What should we call you?</h2>
                 <Text color="secondary">This name appears on your profile.</Text>
               </div>
               <div className="mt-10">
@@ -131,7 +130,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                 />
               </div>
               <div className="mt-auto pt-10">
-                <Button label="Continue" type="submit" variant="primary" size="lg" width="100%" isDisabled={!name} />
+                <button type="submit" disabled={!name} className="h-14 w-full rounded-full bg-gold font-medium tracking-wide text-ink transition hover:brightness-110 disabled:opacity-40">Continue</button>
               </div>
             </motion.form>
           )}
@@ -142,7 +141,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                 <Button label="Back" variant="ghost" size="sm" onClick={() => setStep('name')} />
               </div>
               <div className="mt-4 flex flex-col gap-2">
-                <Heading level={2}>Add your portfolio</Heading>
+                <h2 className="font-display text-4xl leading-tight font-medium text-primary">Add your portfolio</h2>
                 <Text color="secondary">Upload a screenshot from any brokerage app, or start from a sample.</Text>
               </div>
 
@@ -157,7 +156,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                 </motion.div>
               )}
 
-              <label className="mt-6 flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-border-strong bg-surface px-6 py-8 text-center transition-colors hover:bg-muted">
+              <label className="mt-6 flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-dashed border-gold/30 bg-surface px-6 py-8 text-center transition-colors hover:bg-muted">
                 <Text weight="semibold">Upload a screenshot</Text>
                 <Text type="supporting" color="secondary">
                   PNG or JPG. We read it once and don't store the image.
@@ -187,7 +186,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                     key={s.id}
                     type="button"
                     onClick={() => onSample(s.holdings)}
-                    className="flex flex-col items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-border-strong hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent"
+                    className="flex flex-col items-start gap-3 rounded-2xl border border-gold/20 bg-surface p-4 text-left transition-colors hover:border-gold/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <StockAvatar holdings={s.holdings} size={40} name={s.name} />
                     <div className="flex flex-col gap-0.5">
@@ -229,7 +228,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
           {step === 'result' && profile && (
             <motion.div key="result" {...page} className="flex flex-1 flex-col gap-4 pt-8">
               <div className="flex flex-col gap-1">
-                <Heading level={2}>Your profile</Heading>
+                <h2 className="font-display text-4xl leading-tight font-medium text-primary">Your profile</h2>
                 <Text color="secondary">This is what other people see when they swipe.</Text>
               </div>
               <motion.div
@@ -241,7 +240,7 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
                 <ResultCard profile={profile} />
               </motion.div>
               <div className="mt-auto flex flex-col gap-2 pt-4">
-                <Button label="Start swiping" variant="primary" size="lg" width="100%" onClick={() => onDone(profile)} />
+                <button type="button" onClick={() => onDone(profile)} className="h-14 w-full rounded-full bg-gold font-medium tracking-wide text-ink transition hover:brightness-110 disabled:opacity-40">Start swiping</button>
                 <Button label="Try another portfolio" variant="ghost" width="100%" onClick={() => setStep('choose')} />
               </div>
             </motion.div>
