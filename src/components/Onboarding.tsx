@@ -48,10 +48,10 @@ export function Onboarding({ onDone }: { onDone: (profile: Profile) => void }) {
     let analysis: Analysis
     try {
       ;[analysis] = await Promise.all([analyze(), sleep(2200)])
-    } catch {
+    } catch (e) {
       setError(
         fromUpload
-          ? "We couldn't read that screenshot. Try a clearer one, or pick a sample portfolio below."
+          ? `${e instanceof Error && e.message ? e.message : "We couldn't read that screenshot."} Or pick a sample portfolio below.`
           : 'Something went wrong analyzing that portfolio. Try again?',
       )
       setStep('choose')
