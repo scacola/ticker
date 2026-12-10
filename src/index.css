@@ -11,3 +11,22 @@
 @source "./";
 
 html, body, #root { height: 100%; }
+
+@theme {
+  --color-gold: #c9a57b;
+  --color-gold-soft: #e3cba8;
+  --color-ink: #0e0c0a;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+}
+
+.ticker-skin {
+  --color-background-body: #0e0c0a;
+  --color-background-surface: #17140f;
+  --color-background-card: #17140f;
+  --color-background-muted: #221d17;
+  --color-accent: #c9a57b;
+  --color-text-accent: #c9a57b;
+  --color-on-accent: #17120c;
+  background: #0e0c0a;
+  min-height: 100%;
+}
