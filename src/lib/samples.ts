@@ -1,10 +1,9 @@
 import type { Holding } from './types'
 
-export const SAMPLES: { id: string; emoji: string; name: string; holdings: Holding[] }[] = [
+export const SAMPLES: { id: string; name: string; holdings: Holding[] }[] = [
   {
     id: 'yolo',
-    emoji: '🎰',
-    name: 'YOLO Trader',
+    name: 'High conviction',
     holdings: [
       { ticker: 'TSLA', weight: 35 },
       { ticker: 'COIN', weight: 25 },
@@ -14,8 +13,7 @@ export const SAMPLES: { id: string; emoji: string; name: string; holdings: Holdi
   },
   {
     id: 'boglehead',
-    emoji: '🧘',
-    name: 'Boglehead',
+    name: 'Index investor',
     holdings: [
       { ticker: 'VOO', weight: 50 },
       { ticker: 'VTI', weight: 30 },
@@ -24,8 +22,7 @@ export const SAMPLES: { id: string; emoji: string; name: string; holdings: Holdi
   },
   {
     id: 'ai',
-    emoji: '🤖',
-    name: 'AI Maximalist',
+    name: 'AI-heavy',
     holdings: [
       { ticker: 'NVDA', weight: 45 },
       { ticker: 'AMD', weight: 20 },
@@ -35,8 +32,7 @@ export const SAMPLES: { id: string; emoji: string; name: string; holdings: Holdi
   },
   {
     id: 'dividend',
-    emoji: '🍵',
-    name: 'Dividend Collector',
+    name: 'Dividend income',
     holdings: [
       { ticker: 'KO', weight: 30 },
       { ticker: 'JNJ', weight: 25 },
