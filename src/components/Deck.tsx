@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
 import type { PanInfo } from 'motion/react'
-import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Icon } from '@astryxdesign/core/Icon'
@@ -36,29 +35,29 @@ function order(me: Profile, list: Profile[]): Scored[] {
 function CardBody({ s }: { s: Scored }) {
   const { p, c } = s
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[28px] bg-surface shadow-2xl ring-1 ring-white/5">
+    <div className="flex h-full flex-col overflow-hidden rounded-cb-xl border border-cb-hairline bg-white">
       <ProfileHero holdings={p.holdings} nickname={p.nickname} subtitle={p.type_name} className="min-h-44 flex-1" />
       <div className="flex shrink-0 flex-col gap-3 p-5">
         <div className="flex items-baseline justify-between">
-          <span className="text-xs font-medium tracking-[0.18em] text-gold uppercase tabular-nums">{c.score}% compatible</span>
-          <span className="text-xs tracking-[0.18em] text-secondary uppercase tabular-nums">Risk {p.risk_score}</span>
+          <span className="font-cb-mono text-cb-body-sm font-medium text-cb-primary tabular-nums">{c.score}% compatible</span>
+          <span className="font-cb-mono text-cb-caption text-cb-muted tabular-nums">RISK {p.risk_score}</span>
         </div>
-        <p className="line-clamp-3 font-display text-2xl leading-snug text-primary">&ldquo;{p.bio}&rdquo;</p>
-        <p className="line-clamp-2 text-sm italic text-secondary">{p.roast}</p>
+        <p className="line-clamp-3 font-cb-display text-cb-title-md font-normal tracking-tight text-cb-ink">&ldquo;{p.bio}&rdquo;</p>
+        <p className="line-clamp-2 text-cb-body-sm text-cb-body">{p.roast}</p>
         <div className="flex flex-wrap gap-1.5">
           {p.holdings.slice(0, 5).map((h) => {
             const hit = c.shared.includes(h.ticker.toUpperCase())
             return (
               <span
                 key={h.ticker}
-                className={`rounded-full border px-2.5 py-0.5 text-xs tabular-nums ${hit ? 'border-gold text-gold' : 'border-gold/30 text-secondary'}`}
+                className={`rounded-cb-pill px-2.5 py-0.5 font-cb-mono text-cb-caption tabular-nums ${hit ? 'bg-cb-primary text-white' : 'bg-cb-surface-strong text-cb-ink'}`}
               >
                 {h.ticker} <span className="opacity-60">{h.weight}%</span>
               </span>
             )
           })}
         </div>
-        <p className="line-clamp-2 border-t border-white/10 pt-3 text-sm text-secondary">{c.reason}</p>
+        <p className="line-clamp-2 border-t border-cb-hairline pt-3 text-cb-body-sm text-cb-muted">{c.reason}</p>
       </div>
     </div>
   )
@@ -107,13 +106,13 @@ function TopCard({ s, onSwipe, flyRef }: { s: Scored; onSwipe: (d: Dir) => void;
       <CardBody s={s} />
       <motion.div
         style={{ opacity: likeOpacity }}
-        className="pointer-events-none absolute left-6 top-6 -rotate-6 rounded-md border-2 border-gold bg-ink/60 px-3 py-1 font-display text-2xl tracking-[0.2em] text-gold uppercase backdrop-blur-sm"
+        className="pointer-events-none absolute left-6 top-6 -rotate-6 rounded-cb-pill bg-cb-primary px-4 py-1.5 font-cb-sans text-cb-body-md font-semibold tracking-wide text-white uppercase"
       >
         Like
       </motion.div>
       <motion.div
         style={{ opacity: nopeOpacity }}
-        className="pointer-events-none absolute right-6 top-6 rotate-6 rounded-md border-2 border-white/60 bg-ink/60 px-3 py-1 font-display text-2xl tracking-[0.2em] text-white uppercase backdrop-blur-sm"
+        className="pointer-events-none absolute right-6 top-6 rotate-6 rounded-cb-pill border-2 border-cb-ink bg-white px-4 py-1.5 font-cb-sans text-cb-body-md font-semibold tracking-wide text-cb-ink uppercase"
       >
         Pass
       </motion.div>
@@ -142,7 +141,11 @@ export function Deck({ me }: { me: Profile }) {
     setMatchCount(seen.current.size)
     const skip = new Set((likes ?? []).map((l) => l.likee_id as string))
     const { data } = await supabase.from('profiles').select('*').neq('id', me.id)
-    const list = ((data ?? []) as Profile[]).filter((p) => !skip.has(p.id))
+    const wants = (who: Profile['interested_in'] | undefined, g: Profile['gender']) =>
+      !who || who === 'everyone' || g == null || (who === 'men' && g === 'man') || (who === 'women' && g === 'woman')
+    const list = ((data ?? []) as Profile[]).filter(
+      (p) => !skip.has(p.id) && wants(me.interested_in, p.gender) && wants(p.interested_in, me.gender),
+    )
     for (const p of list) known.current.set(p.id, p)
     setQueue(order(me, list))
     setLoading(false)
@@ -207,22 +210,22 @@ export function Deck({ me }: { me: Profile }) {
       {typeof view === 'object' && <Chat key={view.chat.match.id} me={me} match={view.chat.match} other={view.chat.other} onBack={() => setView('matches')} />}
       <div className={`mx-auto h-dvh w-full max-w-md flex-col gap-3 px-4 pb-4 pt-3 ${view === 'deck' ? 'flex' : 'hidden'}`}>
         <header className="flex shrink-0 items-center justify-between">
-          <span className="font-display text-2xl font-semibold tracking-wide text-primary">Ticker</span>
+          <span className="font-cb-display text-2xl font-normal tracking-tight text-cb-ink">Ticker</span>
           <div className="flex items-center gap-2">
-            <Button
-              label="Matches"
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setView('matches')}
-              endContent={<Badge variant="neutral" label={String(matchCount)} />}
-            />
+              className="flex h-9 items-center gap-2 rounded-cb-pill bg-cb-surface-strong px-4 text-cb-body-sm font-medium text-cb-ink transition hover:bg-cb-hairline"
+            >
+              Matches <span className="font-cb-mono text-cb-primary tabular-nums">{matchCount}</span>
+            </button>
             <StockAvatar holdings={me.holdings} size={32} name={me.nickname} />
           </div>
         </header>
 
         <div className="relative min-h-0 flex-1">
           {loading ? (
-            <div className="absolute inset-0 animate-pulse rounded-[28px] bg-skeleton" />
+            <div className="absolute inset-0 animate-pulse rounded-cb-xl bg-cb-surface-strong" />
           ) : top ? (
             <>
               {next && (
@@ -236,7 +239,7 @@ export function Deck({ me }: { me: Profile }) {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] border border-white/10 p-8 text-center"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-cb-xl border border-cb-hairline bg-white p-8 text-center"
             >
               <Heading level={3} justify="center">
                 No one new right now.
@@ -264,7 +267,7 @@ export function Deck({ me }: { me: Profile }) {
               type="button"
               aria-label="Pass"
               onClick={() => flyRef.current?.('left')}
-              className="flex h-16 w-16 items-center justify-center rounded-full border border-white/15 text-secondary transition hover:border-white/30 hover:text-primary active:scale-95"
+              className="flex h-16 w-16 items-center justify-center rounded-full border border-cb-hairline bg-white text-cb-ink transition hover:bg-cb-surface-soft active:scale-95"
             >
               <Icon icon="close" />
             </button>
@@ -272,7 +275,7 @@ export function Deck({ me }: { me: Profile }) {
               type="button"
               aria-label="Like"
               onClick={() => flyRef.current?.('right')}
-              className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-gold text-ink shadow-lg shadow-gold/20 transition hover:brightness-110 active:scale-95"
+              className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-cb-primary text-white transition hover:brightness-110 active:scale-95"
             >
               <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden>
                 <path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.4 5 6.9 5c2 0 3.6 1.1 4.6 2.6h1C13.5 6.1 15.1 5 17.1 5c3.5 0 5.8 3.4 4.4 6.8C19.5 16.4 12 21 12 21z" />
